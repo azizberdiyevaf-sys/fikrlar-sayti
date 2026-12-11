@@ -66,6 +66,8 @@ with app.app_context():
     boshlangich_malumot()
 
 
+RANGLAR = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#06b6d4", "#8b5cf6", "#ef4444", "#84cc16"]
+
 XABARLAR = {
     "qoshildi": ("Xodim database'ga saqlandi.", "ok"),
     "yangilandi": ("Xodim ma'lumoti yangilandi.", "ok"),
@@ -82,78 +84,149 @@ def pul(v):
     return "{:,.0f}".format(v or 0).replace(",", " ")
 
 
+@app.template_filter("harf")
+def harf(fish):
+    qismlar = (fish or "").split()
+    return "".join(q[0] for q in qismlar[:2]).upper() or "?"
+
+
 STIL = """
 <style>
+ :root{--bg1:#eef2ff;--bg2:#fdf2f8;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--soft:#eef2ff;--p:#6366f1;--navbg:rgba(255,255,255,.8)}
+ [data-tema="dark"]{--bg1:#0b1020;--bg2:#141a30;--card:#171d33;--text:#e5e7eb;--muted:#94a3b8;--border:#2a3352;--soft:#232b4d;--p:#a5b4fc;--navbg:rgba(15,23,42,.85)}
  *{box-sizing:border-box}
- body{margin:0;font-family:Arial,sans-serif;background:#f3f4f8;color:#222}
- header{background:#4f46e5;color:#fff;padding:24px 12px;text-align:center}
- header h1{margin:0;font-size:30px}
- header p{margin:8px 0 0;opacity:.85}
- nav{background:#4338ca;text-align:center;padding:12px}
- nav a{color:#fff;text-decoration:none;margin:0 10px;font-weight:bold;display:inline-block;padding:2px 0}
- .wrap{max-width:960px;margin:24px auto;padding:0 16px}
- .card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow-x:auto}
- .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
- .stat{flex:1;min-width:140px;background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:14px;color:#555}
- .stat b{display:block;font-size:22px;color:#4f46e5;margin-top:6px}
- input[type=text],input[type=number],select{width:100%;padding:12px;margin-bottom:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;background:#fff}
+ body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--text);min-height:100vh}
+ .menyu{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 24px;background:var(--navbg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+ .brend{font-weight:800;font-size:19px;margin-right:auto;color:var(--text)}
+ .menyu a{color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px}
+ .menyu a:hover{background:var(--soft);color:var(--p)}
+ .menyu a.faol{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+ .tema{background:var(--soft);color:var(--text);border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}
+ .hero{background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.28),transparent 40%),radial-gradient(circle at 85% 80%,rgba(255,255,255,.18),transparent 45%),linear-gradient(120deg,#4f46e5,#7c3aed 50%,#db2777);color:#fff;text-align:center;padding:46px 20px 96px}
+ .hero h1{margin:0;font-size:34px;letter-spacing:.3px}
+ .hero p{margin:10px 0 0;opacity:.9;font-size:16px}
+ .wrap{max-width:1120px;margin:-60px auto 40px;padding:0 16px}
+ .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+ .stat{background:var(--card);border-radius:18px;padding:18px;display:flex;align-items:center;gap:14px;border:1px solid var(--border);box-shadow:0 10px 25px rgba(79,70,229,.15)}
+ .stat .ikon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,#c7d2fe,#fbcfe8)}
+ .stat span{display:block;color:var(--muted);font-size:13px}
+ .stat b{font-size:22px}
+ .card{background:var(--card);border-radius:18px;padding:22px;margin-bottom:18px;border:1px solid var(--border);box-shadow:0 4px 14px rgba(15,23,42,.05)}
+ .card h3{margin:0 0 14px}
+ .ikki{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+ .donut-qutisi{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+ .donut{width:150px;height:150px;border-radius:50%;position:relative;flex-shrink:0}
+ .donut::after{content:"";position:absolute;inset:32px;background:var(--card);border-radius:50%}
+ .legenda div{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+ .legenda i{width:12px;height:12px;border-radius:50%;display:inline-block}
+ .bar-qator{margin-bottom:12px;font-size:14px}
+ .bar-qator .yuqori{display:flex;justify-content:space-between;margin-bottom:4px}
+ .bar-fon{background:var(--soft);border-radius:999px;height:10px}
+ .bar{height:10px;border-radius:999px;background:linear-gradient(90deg,#6366f1,#ec4899);min-width:3px}
+ input[type=text],input[type=number],select{width:100%;padding:12px 14px;margin-bottom:12px;border:1px solid var(--border);border-radius:12px;font-size:16px;background:var(--card);color:var(--text)}
+ input:focus,select:focus{outline:2px solid #818cf8;border-color:transparent}
  .qator{display:flex;gap:10px;flex-wrap:wrap}
  .qator>*{flex:1;min-width:150px}
- button,.tugma{background:#4f46e5;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-size:16px;cursor:pointer;text-decoration:none;display:inline-block}
- button:hover,.tugma:hover{background:#4338ca}
- .kichik{padding:6px 12px;font-size:14px}
- .xavf{background:#dc2626}
- .xavf:hover{background:#b91c1c}
- .oddiy{background:#6b7280}
+ button,.tugma{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:0;padding:12px 24px;border-radius:12px;font-size:16px;cursor:pointer;text-decoration:none;display:inline-block;font-weight:600}
+ button:hover,.tugma:hover{filter:brightness(1.08);transform:translateY(-1px)}
+ .kichik{padding:7px 14px;font-size:14px;border-radius:10px}
+ .xavf{background:linear-gradient(135deg,#ef4444,#dc2626)}
+ .oddiy{background:var(--soft);color:var(--text)}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-bottom:18px}
+ .xcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.05);transition:transform .15s,box-shadow .15s}
+ .xcard:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(99,102,241,.2)}
+ .xtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+ .avatar{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;flex-shrink:0}
+ .c0{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+ .c1{background:linear-gradient(135deg,#ec4899,#f43f5e)}
+ .c2{background:linear-gradient(135deg,#f59e0b,#f97316)}
+ .c3{background:linear-gradient(135deg,#10b981,#14b8a6)}
+ .c4{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+ .c5{background:linear-gradient(135deg,#8b5cf6,#d946ef)}
+ .xism{font-weight:700;font-size:16px;line-height:1.25}
+ .xlav{color:var(--muted);font-size:14px;margin-top:2px}
+ .chip{display:inline-block;background:var(--soft);color:var(--p);padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+ .maosh{margin:14px 0 4px;color:var(--muted);font-size:13px}
+ .maosh b{display:block;color:var(--text);font-size:21px;margin-top:2px}
+ .mbar{height:8px;background:var(--soft);border-radius:999px;margin:8px 0 14px}
+ .mbar i{display:block;height:8px;border-radius:999px;background:linear-gradient(90deg,#6366f1,#ec4899)}
+ .amal{display:flex;gap:8px;flex-wrap:wrap}
+ .amal form{display:inline}
+ .katta-son{font-size:40px;font-weight:800;color:var(--p);margin:6px 0}
+ .jadval{overflow-x:auto}
  table{width:100%;border-collapse:collapse}
- th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
- th{background:#eef}
- td form{display:inline}
- .xabar{padding:12px 16px;border-radius:8px;margin-bottom:16px}
+ th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+ th{background:var(--soft);color:var(--p);font-size:13px;text-transform:uppercase}
+ .xabar{padding:14px 18px;border-radius:14px;margin-bottom:16px;font-weight:600}
  .xabar.ok{background:#dcfce7;color:#166534}
  .xabar.xato{background:#fee2e2;color:#991b1b}
- .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
- .bar-nom{width:230px;font-size:14px}
- .bar-fon{flex:1;min-width:120px;background:#e5e7eb;border-radius:6px;height:16px}
- .bar{background:#4f46e5;height:16px;border-radius:6px;min-width:2px}
- footer{text-align:center;color:#888;padding:24px;font-size:14px}
+ .oyoq{text-align:center;color:var(--muted);padding:10px 16px 30px;font-size:14px}
+ @media(max-width:700px){.hero h1{font-size:26px}.menyu{padding:10px 12px}.brend{width:100%}}
 </style>
+<script>
+ (function(){try{var t=localStorage.getItem('tema');if(t){document.documentElement.setAttribute('data-tema',t);}}catch(e){}})();
+ function temaAlmashtir(){
+  var h=document.documentElement;
+  var yangi=h.getAttribute('data-tema')==='dark'?'light':'dark';
+  h.setAttribute('data-tema',yangi);
+  try{localStorage.setItem('tema',yangi);}catch(e){}
+ }
+</script>
 """
 
 BOSHI = """<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ sarlavha }}</title>""" + STIL + """</head><body>
-<header><h1>{{ sarlavha }}</h1><p>{{ tavsif }}</p></header>
-<nav><a href="/">Xodimlar</a><a href="/bolimlar">Bo'limlar</a><a href="/baza">Database</a><a href="/eksport">Excel'ga yuklash</a></nav>
+<div class="menyu">
+  <span class="brend">🏢 Xodimlar boshqaruvi</span>
+  <a href="/" class="{{ 'faol' if sahifa == 'x' else '' }}">👥 Xodimlar</a>
+  <a href="/bolimlar" class="{{ 'faol' if sahifa == 'b' else '' }}">🏛️ Bo'limlar</a>
+  <a href="/baza" class="{{ 'faol' if sahifa == 'd' else '' }}">🗄️ Database</a>
+  <a href="/eksport">⬇️ Excel</a>
+  <button type="button" class="tema" onclick="temaAlmashtir()">🌙 / ☀️</button>
+</div>
+<div class="hero"><h1>{{ sarlavha }}</h1><p>{{ tavsif }}</p></div>
 <div class="wrap">
 {% if xabar %}<div class="xabar {{ xabar[1] }}">{{ xabar[0] }}</div>{% endif %}"""
 
 OXIRI = """</div>
-<footer>Flask + PostgreSQL · Render serverida joylashtirilgan</footer>
+<div class="oyoq">Flask + PostgreSQL · Render serverida joylashtirilgan</div>
 </body></html>"""
 
 XODIMLAR = BOSHI + """
   <div class="stats">
-    <div class="stat">Jami xodimlar<b>{{ jami }}</b></div>
-    <div class="stat">O'rtacha maosh<b>{{ ortacha|pul }}</b></div>
-    <div class="stat">Eng yuqori maosh<b>{{ eng_yuqori|pul }}</b></div>
-    <div class="stat">Bo'limlar soni<b>{{ bolimlar|length }}</b></div>
+    <div class="stat"><div class="ikon">👥</div><div><span>Jami xodimlar</span><b>{{ jami }}</b></div></div>
+    <div class="stat"><div class="ikon">💰</div><div><span>O'rtacha maosh</span><b>{{ ortacha|pul }}</b></div></div>
+    <div class="stat"><div class="ikon">🏆</div><div><span>Eng yuqori maosh</span><b>{{ eng_yuqori|pul }}</b></div></div>
+    <div class="stat"><div class="ikon">🏛️</div><div><span>Bo'limlar soni</span><b>{{ bolimlar|length }}</b></div></div>
   </div>
 
-  <div class="card">
-    <h3>Bo'limlar bo'yicha o'rtacha maosh</h3>
-    {% for s in grafik %}
-      <div class="bar-row">
-        <span class="bar-nom">{{ s.nomi }} ({{ s.soni }} ta)</span>
-        <div class="bar-fon"><div class="bar" style="width:{{ s.foiz }}%"></div></div>
-        <span>{{ s.ortacha|pul }}</span>
+  <div class="ikki">
+    <div class="card">
+      <h3>🍩 Bo'limlar bo'yicha xodimlar</h3>
+      <div class="donut-qutisi">
+        <div class="donut" style="background:conic-gradient({{ donut }})"></div>
+        <div class="legenda">
+          {% for s in statistika %}
+            <div><i style="background:{{ s.rang }}"></i>{{ s.nomi }}: <b>{{ s.soni }}</b></div>
+          {% endfor %}
+        </div>
       </div>
-    {% endfor %}
+    </div>
+    <div class="card">
+      <h3>💵 Bo'limlar bo'yicha o'rtacha maosh</h3>
+      {% for s in statistika %}
+        <div class="bar-qator">
+          <div class="yuqori"><span>{{ s.nomi }}</span><b>{{ s.ortacha|pul }}</b></div>
+          <div class="bar-fon"><div class="bar" style="width:{{ s.foiz }}%"></div></div>
+        </div>
+      {% endfor %}
+    </div>
   </div>
 
   <div class="card">
     <form method="get">
-      <input type="text" name="q" value="{{ q }}" placeholder="Ism bo'yicha qidirish">
+      <input type="text" name="q" value="{{ q }}" placeholder="🔍 Ism bo'yicha qidirish">
       <div class="qator">
         <select name="bolim">
           <option value="0">Barcha bo'limlar</option>
@@ -173,39 +246,47 @@ XODIMLAR = BOSHI + """
     </form>
   </div>
 
-  <div class="card">
-    <p>Ko'rsatilmoqda: <b>{{ royxat|length }}</b> ta xodim</p>
-    <table>
-      <tr><th>ID</th><th>F.I.SH</th><th>Lavozim</th><th>Bo'lim</th><th>Maosh</th><th>Amal</th></tr>
-      {% for x in royxat %}
-        <tr>
-          <td>{{ x.XodimID }}</td><td>{{ x.FISH }}</td><td>{{ x.Lavozim }}</td>
-          <td>{{ x.bolim.BolimNomi if x.bolim else '-' }}</td>
-          <td>{{ x.Maosh|pul }} so'm</td>
-          <td>
-            <a class="tugma kichik" href="/tahrir/{{ x.XodimID }}">Tahrirlash</a>
-            <form method="post" action="/ochirish/{{ x.XodimID }}" onsubmit="return confirm('Rostdan ham ochirasizmi?')">
-              <button class="kichik xavf">O'chirish</button>
-            </form>
-          </td>
-        </tr>
-      {% else %}
-        <tr><td colspan="6">Hech narsa topilmadi.</td></tr>
-      {% endfor %}
-    </table>
+  <p style="color:var(--muted)">Ko'rsatilmoqda: <b>{{ royxat|length }}</b> ta xodim</p>
+  <div class="grid">
+    {% for x in royxat %}
+      <div class="xcard">
+        <div class="xtop">
+          <span class="avatar c{{ x.XodimID % 6 }}">{{ x.FISH|harf }}</span>
+          <div>
+            <div class="xism">{{ x.FISH }}</div>
+            <div class="xlav">{{ x.Lavozim }}</div>
+          </div>
+        </div>
+        <span class="chip">{{ x.bolim.BolimNomi if x.bolim else 'Bo\\'limsiz' }}</span>
+        <div class="maosh">Oylik maosh<b>{{ x.Maosh|pul }} so'm</b></div>
+        <div class="mbar"><i style="width:{{ (((x.Maosh or 0) * 100 / eng)|round|int) }}%"></i></div>
+        <div class="amal">
+          <a class="tugma kichik" href="/tahrir/{{ x.XodimID }}">✏️ Tahrirlash</a>
+          <form method="post" action="/ochirish/{{ x.XodimID }}" onsubmit="return confirm('Rostdan ham ochirasizmi?')">
+            <button class="kichik xavf">🗑️ O'chirish</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="card">Hech narsa topilmadi.</div>
+    {% endfor %}
   </div>
 
   <div class="card">
-    <h3>Yangi xodim qo'shish</h3>
+    <h3>➕ Yangi xodim qo'shish</h3>
     <form method="post">
-      <input type="text" name="fish" placeholder="F.I.SH" maxlength="150" required>
-      <input type="text" name="lavozim" placeholder="Lavozim" maxlength="80" required>
-      <select name="bolim_id" required>
-        {% for b in bolimlar %}
-          <option value="{{ b.BolimID }}">{{ b.BolimNomi }}</option>
-        {% endfor %}
-      </select>
-      <input type="number" name="maosh" placeholder="Maosh (so'm)" min="0" required>
+      <div class="qator">
+        <input type="text" name="fish" placeholder="F.I.SH" maxlength="150" required>
+        <input type="text" name="lavozim" placeholder="Lavozim" maxlength="80" required>
+      </div>
+      <div class="qator">
+        <select name="bolim_id" required>
+          {% for b in bolimlar %}
+            <option value="{{ b.BolimID }}">{{ b.BolimNomi }}</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="maosh" placeholder="Maosh (so'm)" min="0" required>
+      </div>
       <button>Saqlash</button>
     </form>
   </div>
@@ -229,23 +310,22 @@ TAHRIR = BOSHI + """
 """ + OXIRI
 
 BOLIMLAR = BOSHI + """
-  <div class="card">
-    <table>
-      <tr><th>ID</th><th>Bo'lim nomi</th><th>Xodimlar soni</th><th>Amal</th></tr>
-      {% for b in bolimlar %}
-        <tr>
-          <td>{{ b.BolimID }}</td><td>{{ b.BolimNomi }}</td><td>{{ b.xodimlar|length }}</td>
-          <td>
-            <form method="post" action="/bolim-ochirish/{{ b.BolimID }}" onsubmit="return confirm('Bolim ochirilsinmi?')">
-              <button class="kichik xavf">O'chirish</button>
-            </form>
-          </td>
-        </tr>
-      {% endfor %}
-    </table>
+  <div class="grid">
+    {% for s in statistika %}
+      <div class="xcard">
+        <span class="chip">ID: {{ s.id }}</span>
+        <div class="xism" style="margin-top:12px;font-size:18px">{{ s.nomi }}</div>
+        <div class="katta-son">{{ s.soni }}</div>
+        <div class="xlav">xodim ishlaydi</div>
+        <div class="maosh">O'rtacha maosh<b>{{ s.ortacha|pul }} so'm</b></div>
+        <form method="post" action="/bolim-ochirish/{{ s.id }}" onsubmit="return confirm('Bolim ochirilsinmi?')">
+          <button class="kichik xavf">🗑️ O'chirish</button>
+        </form>
+      </div>
+    {% endfor %}
   </div>
   <div class="card">
-    <h3>Yangi bo'lim qo'shish</h3>
+    <h3>➕ Yangi bo'lim qo'shish</h3>
     <form method="post">
       <input type="text" name="nomi" placeholder="Bo'lim nomi" maxlength="100" required>
       <button>Saqlash</button>
@@ -254,7 +334,7 @@ BOLIMLAR = BOSHI + """
 """ + OXIRI
 
 BAZA = BOSHI + """
-  <div class="card">
+  <div class="card jadval">
     <h3>Jadval: bolimlar</h3>
     <table>
       <tr><th>BolimID</th><th>BolimNomi</th></tr>
@@ -264,7 +344,7 @@ BAZA = BOSHI + """
     </table>
     <p>Jami yozuvlar: {{ bolimlar|length }}</p>
   </div>
-  <div class="card">
+  <div class="card jadval">
     <h3>Jadval: xodimlar</h3>
     <table>
       <tr><th>XodimID</th><th>FISH</th><th>Lavozim</th><th>BolimID</th><th>Maosh</th></tr>
@@ -285,6 +365,37 @@ def forma_maydonlari():
     togri = bool(fish) and bolim_id is not None and maosh is not None \
         and maosh >= 0 and db.session.get(Bolim, bolim_id) is not None
     return togri, fish, lavozim, bolim_id, maosh
+
+
+def bolim_statistikasi():
+    satrlar = db.session.query(
+        Bolim.BolimID, Bolim.BolimNomi,
+        func.count(Xodim.XodimID), func.avg(Xodim.Maosh)
+    ).outerjoin(Xodim, Xodim.BolimID == Bolim.BolimID) \
+     .group_by(Bolim.BolimID, Bolim.BolimNomi).order_by(Bolim.BolimID).all()
+    eng_katta = max([float(s[3] or 0) for s in satrlar] + [1])
+    natija = []
+    for i, s in enumerate(satrlar):
+        ort = float(s[3] or 0)
+        natija.append({"id": s[0], "nomi": s[1], "soni": s[2], "ortacha": ort,
+                       "foiz": round(ort / eng_katta * 100),
+                       "rang": RANGLAR[i % len(RANGLAR)]})
+    return natija
+
+
+def donut_qatori(statistika):
+    jami = sum(s["soni"] for s in statistika)
+    if jami == 0:
+        return "#e5e7eb 0% 100%"
+    boshi = 0.0
+    qismlar = []
+    for s in statistika:
+        if s["soni"] == 0:
+            continue
+        oxiri = boshi + s["soni"] / jami * 100
+        qismlar.append("{} {:.2f}% {:.2f}%".format(s["rang"], boshi, oxiri))
+        boshi = oxiri
+    return ", ".join(qismlar)
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -316,21 +427,16 @@ def xodimlar_sahifasi():
 
     ortacha = db.session.query(func.avg(Xodim.Maosh)).scalar() or 0
     eng_yuqori = db.session.query(func.max(Xodim.Maosh)).scalar() or 0
-
-    satrlar = db.session.query(
-        Bolim.BolimNomi, func.count(Xodim.XodimID), func.avg(Xodim.Maosh)
-    ).outerjoin(Xodim, Xodim.BolimID == Bolim.BolimID) \
-     .group_by(Bolim.BolimID, Bolim.BolimNomi).order_by(Bolim.BolimID).all()
-    eng_katta = max([float(s[2] or 0) for s in satrlar] + [1])
-    grafik = [{"nomi": s[0], "soni": s[1], "ortacha": float(s[2] or 0),
-               "foiz": round(float(s[2] or 0) / eng_katta * 100)} for s in satrlar]
+    statistika = bolim_statistikasi()
 
     return render_template_string(
-        XODIMLAR, sarlavha="Xodimlar ro'yxati",
+        XODIMLAR, sarlavha="Xodimlar ro'yxati", sahifa="x",
         tavsif="Access jadvallari asosida yaratilgan, ma'lumotlar PostgreSQL'da saqlanadi",
         royxat=royxat, q=q, tanlangan=tanlangan, tartib=tartib,
         jami=Xodim.query.count(), ortacha=ortacha, eng_yuqori=eng_yuqori,
-        grafik=grafik, bolimlar=Bolim.query.order_by(Bolim.BolimID).all(),
+        eng=max(eng_yuqori, 1), statistika=statistika,
+        donut=donut_qatori(statistika),
+        bolimlar=Bolim.query.order_by(Bolim.BolimID).all(),
         xabar=XABARLAR.get(request.args.get("xabar", "")))
 
 
@@ -347,9 +453,9 @@ def tahrir(xid):
             return redirect("/?xabar=yangilandi")
         return redirect("/?xabar=xato")
     return render_template_string(
-        TAHRIR, sarlavha="Xodimni tahrirlash",
+        TAHRIR, sarlavha="Xodimni tahrirlash", sahifa="x",
         tavsif="O'zgartirib, Yangilash tugmasini bosing",
-        x=x, bolimlar=Bolim.query.order_by(Bolim.BolimID).all())
+        x=x, bolimlar=Bolim.query.order_by(Bolim.BolimID).all(), xabar=None)
 
 
 @app.route("/ochirish/<int:xid>", methods=["POST"])
@@ -371,9 +477,9 @@ def bolimlar_sahifasi():
             return redirect("/bolimlar?xabar=bolim_qoshildi")
         return redirect("/bolimlar?xabar=xato")
     return render_template_string(
-        BOLIMLAR, sarlavha="Bo'limlar",
-        tavsif="Har bir bo'limdagi xodimlar soni",
-        bolimlar=Bolim.query.order_by(Bolim.BolimID).all(),
+        BOLIMLAR, sarlavha="Bo'limlar", sahifa="b",
+        tavsif="Har bir bo'limdagi xodimlar soni va o'rtacha maosh",
+        statistika=bolim_statistikasi(),
         xabar=XABARLAR.get(request.args.get("xabar", "")))
 
 
@@ -391,10 +497,10 @@ def bolim_ochirish(bid):
 @app.route("/baza")
 def baza():
     return render_template_string(
-        BAZA, sarlavha="Database jadvallari",
+        BAZA, sarlavha="Database jadvallari", sahifa="d",
         tavsif="PostgreSQL: bolimlar va xodimlar jadvallari",
         bolimlar=Bolim.query.order_by(Bolim.BolimID).all(),
-        xodimlar=Xodim.query.order_by(Xodim.XodimID).all())
+        xodimlar=Xodim.query.order_by(Xodim.XodimID).all(), xabar=None)
 
 
 @app.route("/eksport")
@@ -409,3 +515,4 @@ def eksport():
     return Response(
         malumot, mimetype="text/csv; charset=utf-8",
         headers={"Content-Disposition": "attachment; filename=xodimlar.csv"})
+    
